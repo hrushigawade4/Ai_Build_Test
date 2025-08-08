@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Places Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .place-card {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .place-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .card-city {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .card-address {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .placeholder-image {
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 3rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .detail-content {
+            padding: 1.5rem;
+        }
+
+        .detail-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-city {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .detail-address {
+            background-color: var(--light);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            white-space: pre-wrap;
+        }
+
+        .detail-notes {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: #fef3c7;
+            border-radius: 0.5rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        footer {
+            background: white;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: sticky;
+            bottom: 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .app-title {
+                font-size: 1.5rem;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+            }
+            
+            .places-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-actions {
+                flex-direction: column;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1 class="app-title"><i class="fas fa-map-marker-alt"></i> Travel Places Manager</h1>
+                <button id="addPlaceBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Place
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="stateFilter" class="filter-label">Filter by State</label>
+                <select id="stateFilter" class="filter-select">
+                    <option value="">All States</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="searchFilter" class="filter-label">Search by Name or City</label>
+                <input type="text" id="searchFilter" class="filter-input" placeholder="Enter place name or city...">
+            </div>
+        </div>
+
+        <div id="placesGrid" class="places-grid">
+            <!-- Place cards will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <button id="exportBtn" class="btn btn-secondary">
+                <i class="fas fa-file-export"></i> Export to CSV
+            </button>
+        </div>
+    </footer>
+
+    <!-- Add/Edit Modal -->
+    <div id="placeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Add New Place</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="placeForm">
+                    <input type="hidden" id="placeId">
+                    <div class="form-group">
+                        <label for="placeName" class="form-label form-required">Place Name</label>
+                        <input type="text" id="placeName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="city" class="form-label form-required">City</label>
+                        <input type="text" id="city" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="state" class="form-label form-required">State</label>
+                        <input type="text" id="state" class="form-input" list="stateOptions" required>
+                        <datalist id="stateOptions">
+                            <option value="Maharashtra">
+                            <option value="Gujarat">
+                            <option value="Karnataka">
+                            <option value="Tamil Nadu">
+                            <option value="Kerala">
+                            <option value="Delhi">
+                            <option value="Uttar Pradesh">
+                            <option value="West Bengal">
+                            <option value="Rajasthan">
+                            <option value="Punjab">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="address" class="form-label form-required">Address</label>
+                        <textarea id="address" class="form-input" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea id="notes" class="form-input" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="imageUrl" class="form-label">Image URL</label>
+                        <input type="url" id="imageUrl" class="form-input">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelBtn" class="btn">Cancel</button>
+                <button id="saveBtn" class="btn btn-primary">Save Place</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Place Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="detail-content">
+                <div id="detailImageContainer">
+                    <img id="detailImage" class="detail-image" src="" alt="Place Image">
+                </div>
+                <h2 id="detailTitle" class="detail-title"></h2>
+                <h3 id="detailCity" class="detail-city"></h3>
+                <div id="detailAddress" class="detail-address"></div>
+                <div id="detailNotes" class="detail-notes"></div>
+                <div class="detail-actions">
+                    <button id="editBtn" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Place
+                    </button>
+                    <button id="deleteBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Place
+                    </button>
+                    <button id="mapBtn" class="btn btn-secondary">
+                        <i class="fas fa-map-marked-alt"></i> Show on Map
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data storage (in a real app, this would be replaced with API calls)
+        let places = [
+            {
+                id: 1,
+                place_name: "Shirdi Sai Baba Temple",
+                city: "Shirdi",
+                state: "Maharashtra",
+                address: "Shirdi, Ahmednagar, Maharashtra",
+                notes: "Visit on weekdays to avoid crowds",
+                image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Shirdi_Sai_Baba_temple.jpg/800px-Shirdi_Sai_Baba_temple.jpg"
+            },
+            {
+                id: 2,
+                place_name: "Gateway of India",
+                city: "Mumbai",
+                state: "Maharashtra",
+                address: "Apollo Bunder, Mumbai, Maharashtra",
+                notes: "Best time to visit is in the evening",
+                image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Gateway_of_India_%28cropped%29.jpg/800px-Gateway_of_India_%28cropped%29.jpg"
+            },
+            {
+                id: 3,
+                place_name: "India Gate",
+                city: "Delhi",
+                state: "Delhi",
+                address: "Kingsway Camp, Delhi",
+                notes: "Historic monument and war memorial",
+                image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/India_Gate_in_New_Delhi_03-2015_%28cropped%29.jpg/800px-India_Gate_in_New_Delhi_03-2015_%28cropped%29.jpg"
+            }
+        ];
+
+        const states = ["Maharashtra", "Gujarat", "Karnataka", "Tamil Nadu", "Kerala", "Delhi", "Uttar Pradesh", "West Bengal", "Rajasthan", "Punjab"];
+
+        // DOM Elements
+        const placesGrid = document.getElementById('placesGrid');
+        const stateFilter = document.getElementById('stateFilter');
+        const searchFilter = document.getElementById('searchFilter');
+        const addPlaceBtn = document.getElementById('addPlaceBtn');
+        const placeModal = document.getElementById('placeModal');
+        const detailModal = document.getElementById('detailModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const placeForm = document.getElementById('placeForm');
+        const placeId = document.getElementById('placeId');
+        const placeName = document.getElementById('placeName');
+        const city = document.getElementById('city');
+        const state = document.getElementById('state');
+        const address = document.getElementById('address');
+        const notes = document.getElementById('notes');
+        const imageUrl = document.getElementById('imageUrl');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const editBtn = document.getElementById('editBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const mapBtn = document.getElementById('mapBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const detailImage = document.getElementById('detailImage');
+        const detailImageContainer = document.getElementById('detailImageContainer');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailCity = document.getElementById('detailCity');
+        const detailAddress = document.getElementById('detailAddress');
+        const detailNotes = document.getElementById('detailNotes');
+
+        // Close modal buttons
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+
+        // Initialize the app
+        function init() {
+            populateStateFilter();
+            loadPlaces();
+            setupEventListeners();
+        }
+
+        // Populate state filter dropdown
+        function populateStateFilter() {
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                stateFilter.appendChild(option);
+            });
+            
+            // Load last selected state from localStorage
+            const savedState = localStorage.getItem('selectedState');
+            if (savedState) {
+                stateFilter.value = savedState;
+            }
+        }
+
+        // Load and display places based on filters
+        function loadPlaces() {
+            const selectedState = stateFilter.value;
+            const searchTerm = searchFilter.value.toLowerCase();
+            
+            // Save selected state to localStorage
+            localStorage.setItem('selectedState', selectedState);
+            
+            // Filter places
+            let filteredPlaces = places;
+            
+            if (selectedState) {
+                filteredPlaces = filteredPlaces.filter(place => place.state === selectedState);
+            }
+            
+            if (searchTerm) {
+                filteredPlaces = filteredPlaces.filter(place => 
+                    place.place_name.toLowerCase().includes(searchTerm) || 
+                    place.city.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Display places
+            displayPlaces(filteredPlaces);
+        }
+
+        // Display places in the grid
+        function displayPlaces(placesList) {
+            placesGrid.innerHTML = '';
+            
+            if (placesList.length === 0) {
+                const selectedState = stateFilter.value;
+                const message = selectedState 
+                    ? `No places found in ${selectedState} — add one!` 
+                    : 'No places found — add one!';
+                
+                placesGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-map-signs"></i>
+                        <p>${message}</p>
+                        <button class="btn btn-primary" id="addFirstPlaceBtn">
+                            <i class="fas fa-plus"></i> Add Place
+                        </button>
+                    </div>
+                `;
+                
+                document.getElementById('addFirstPlaceBtn').addEventListener('click', openAddModal);
+                return;
+            }
+            
+            placesList.forEach(place => {
+                const card = document.createElement('div');
+                card.className = 'place-card';
+                card.dataset.id = place.id;
+                
+                const addressPreview = place.address.length > 60 
+                    ? place.address.substring(0, 60) + '...' 
+                    : place.address;
+                
+                card.innerHTML = `
+                    ${place.image_url ? 
+                        `<img src="${place.image_url}" alt="${place.place_name}" class="card-image">` : 
+                        `<div class="card-image placeholder-image"><i class="fas fa-image"></i></div>`}
+                    <div class="card-content">
+                        <h3 class="card-title">${place.place_name}</h3>
+                        <p class="card-city">${place.city}, ${place.state}</p>
+                        <p class="card-address">${addressPreview}</p>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => openDetailModal(place.id));
+                placesGrid.appendChild(card);
+            });
+        }
+
+        // Open add place modal
+        function openAddModal() {
+            modalTitle.textContent = 'Add New Place';
+            placeForm.reset();
+            placeId.value = '';
+            placeModal.classList.add('active');
+        }
+
+        // Open edit place modal
+        function openEditModal(placeIdValue) {
+            const place = places.find(p => p.id == placeIdValue);
+            if (!place) return;
+            
+            modalTitle.textContent = 'Edit Place';
+            placeId.value = place.id;
+            placeName.value = place.place_name;
+            city.value = place.city;
+            state.value = place.state;
+            address.value = place.address;
+            notes.value = place.notes || '';
+            imageUrl.value = place.image_url || '';
+            
+            placeModal.classList.add('active');
+            detailModal.classList.remove('active');
+        }
+
+        // Open place detail modal
+        function openDetailModal(placeIdValue) {
+            const place = places.find(p => p.id == placeIdValue);
+            if (!place) return;
+            
+            detailTitle.textContent = place.place_name;
+            detailCity.textContent = `${place.city}, ${place.state}`;
+            detailAddress.textContent = place.address;
+            detailNotes.textContent = place.notes || 'No notes available';
+            detailNotes.style.display = place.notes ? 'block' : 'none';
+            
+            if (place.image_url) {
+                detailImage.src = place.image_url;
+                detailImageContainer.style.display = 'block';
+            } else {
+                detailImageContainer.style.display = 'none';
+            }
+            
+            detailModal.classList.add('active');
+        }
+
+        // Close all modals
+        function closeModals() {
+            placeModal.classList.remove('active');
+            detailModal.classList.remove('active');
+        }
+
+        // Save place (add or edit)
+        function savePlace() {
+            const id = placeId.value;
+            const placeData = {
+                place_name: placeName.value,
+                city: city.value,
+                state: state.value,
+                address: address.value,
+                notes: notes.value || null,
+                image_url: imageUrl.value || null
+            };
+            
+            if (!placeData.place_name || !placeData.city || !placeData.state || !placeData.address) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            if (id) {
+                // Edit existing place
+                const index = places.findIndex(p => p.id == id);
+                if (index !== -1) {
+                    places[index] = { ...places[index], ...placeData };
+                }
+            } else {
+                // Add new place
+                const newId = places.length > 0 ? Math.max(...places.map(p => p.id)) + 1 : 1;
+                places.push({ id: newId, ...placeData });
+            }
+            
+            closeModals();
+            loadPlaces();
+        }
+
+        // Delete place
+        function deletePlace() {
+            const id = detailModal.dataset.currentPlaceId;
+            if (!id) return;
+            
+            if (confirm('Are you sure you want to delete this place?')) {
+                places = places.filter(place => place.id != id);
+                closeModals();
+                loadPlaces();
+            }
+        }
+
+        // Export places to CSV
+        function exportToCSV() {
+            const selectedState = stateFilter.value;
+            let filteredPlaces = selectedState 
+                ? places.filter(place => place.state === selectedState) 
+                : places;
+            
+            const searchTerm = searchFilter.value.toLowerCase();
+            if (searchTerm) {
+                filteredPlaces = filteredPlaces.filter(place => 
+                    place.place_name.toLowerCase().includes(searchTerm) || 
+                    place.city.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (filteredPlaces.length === 0) {
+                alert('No places to export');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = "ID,Place Name,City,State,Address,Notes,Image URL,Created At\n";
+            
+            filteredPlaces.forEach(place => {
+                csvContent += `${place.id},"${place.place_name}","${place.city}","${place.state}","${place.address}","${place.notes || ''}","${place.image_url || ''}","${place.created_at || new Date().toISOString()}"\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `travel_places_${selectedState || 'all'}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Show on map (opens Google Maps with search query)
+        function showOnMap() {
+            const placeIdValue = detailModal.dataset.currentPlaceId;
+            const place = places.find(p => p.id == placeIdValue);
+            if (!place) return;
+            
+            const query = encodeURIComponent(`${place.place_name}, ${place.city}, ${place.state}`);
+            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Filter events
+            stateFilter.addEventListener('change', loadPlaces);
+            searchFilter.addEventListener('input', loadPlaces);
+            
+            // Modal events
+            addPlaceBtn.addEventListener('click', openAddModal);
+            saveBtn.addEventListener('click', savePlace);
+            cancelBtn.addEventListener('click', closeModals);
+            
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', closeModals);
+            });
+            
+            // Detail modal events
+            editBtn.addEventListener('click', () => {
+                const placeIdValue = detailModal.dataset.currentPlaceId;
+                openEditModal(placeIdValue);
+            });
+            
+            deleteBtn.addEventListener('click', deletePlace);
+            mapBtn.addEventListener('click', showOnMap);
+            
+            // Form submission
+            placeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                savePlace();
+            });
+            
+            // Export
+            exportBtn.addEventListener('click', exportToCSV);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === placeModal) {
+                    closeModals();
+                }
+                if (e.target === detailModal) {
+                    closeModals();
+                }
+            });
+        }
+
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

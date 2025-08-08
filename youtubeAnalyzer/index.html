@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Channel Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      max-width: 800px;
+      margin: auto;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .channel-info, .top-videos {
+      margin-top: 2rem;
+      border-top: 1px solid #ccc;
+      padding-top: 1rem;
+    }
+    .video-card {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .video-card img {
+      width: 120px;
+      margin-right: 1rem;
+    }
+    .suggestion {
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      border-radius: 4px;
+    }
+    .warning { background-color: #fff3cd; }
+    .danger { background-color: #f8d7da; }
+    .success { background-color: #d4edda; }
+  </style>
+</head>
+<body>
+
+  <h1>YouTube Channel Analyzer</h1>
+
+  <input type="text" id="channelUrl" placeholder="Paste YouTube channel URL here..." />
+  <button onclick="analyzeChannel()">Analyze</button>
+
+  <div class="channel-info" id="channelInfo"></div>
+  <div class="top-videos" id="topVideos"></div>
+
+  <script>
+    async function analyzeChannel() {
+      const url = document.getElementById("channelUrl").value;
+      const channelInfoDiv = document.getElementById("channelInfo");
+      const topVideosDiv = document.getElementById("topVideos");
+
+      channelInfoDiv.innerHTML = "Loading...";
+      topVideosDiv.innerHTML = "";
+
+      try {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ channelUrl: url })
+        });
+
+        const data = await response.json();
+
+        if (response.status !== 200) {
+          channelInfoDiv.innerHTML = `<p style="color: red;">${data.error}</p>`;
+          return;
+        }
+
+        channelInfoDiv.innerHTML = `
+          <h2>${data.name}</h2>
+          <img src="${data.avatar}" alt="Avatar" />
+          <p><strong>Started:</strong> ${new Date(data.startDate).toDateString()}</p>
+          <p><strong>Subscribers:</strong> ${Number(data.subscribers).toLocaleString()}</p>
+          <p><strong>Total Views:</strong> ${Number(data.viewCount).toLocaleString()}</p>
+          <p><strong>Video Count:</strong> ${data.videoCount}</p>
+          <p><strong>Channel Score:</strong> ${data.score}/100</p>
+          <h3>Suggestions</h3>
+          ${data.suggestions.map(s => `<div class="suggestion ${s.type}">${s.text}</div>`).join("")}
+        `;
+
+        topVideosDiv.innerHTML = `
+          <h3>Top 5 Videos</h3>
+          ${data.topVideos.map(video => `
+            <div class="video-card">
+              <img src="${video.thumbnail}" />
+              <div>
+                <p><strong>${video.title}</strong></p>
+                <p>Views: ${Number(video.views).toLocaleString()}</p>
+                <p>Date: ${video.date}</p>
+              </div>
+            </div>
+          `).join("")}
+        `;
+      } catch (err) {
+        console.error(err);
+        channelInfoDiv.innerHTML = `<p style="color: red;">Error occurred. Please try again.</p>`;
+      }
+    }
+  </script>
+
+</body>
+</html>
